@@ -1,7 +1,11 @@
 from __future__ import absolute_import
 
 from datetime import datetime
-import cgitb
+try:
+    import cgitb
+except ImportError:
+    # Removed from the standard library in Python 3.13 (PEP 594).
+    cgitb = None
 import json
 import logging
 import time
@@ -90,7 +94,9 @@ class JsonFormatter(logging.Formatter):
         # Format times in GMT
         # https://docs.python.org/2/library/logging.html#formatter-objects
         self.converter = time.gmtime
-        self._fmt_exc = self._fmt_exc_cgitb if exception_formatter == 'cgitb' else self._fmt_exc_traceback
+        # Without cgitb (Python >= 3.13), 'cgitb' falls back to a plain traceback.
+        use_cgitb = exception_formatter == 'cgitb' and cgitb is not None
+        self._fmt_exc = self._fmt_exc_cgitb if use_cgitb else self._fmt_exc_traceback
 
     def format(self, record):
         data = {

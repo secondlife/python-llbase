@@ -46,127 +46,127 @@ class Random(Base):
     def test_random_boolean(self):
         for i in range(10):
             rb = self.lf.random_boolean()
-            self.assert_(isinstance(rb, bool))
-            self.assertEquals(self.lf2.random_boolean(), rb)
+            self.assertTrue(isinstance(rb, bool))
+            self.assertEqual(self.lf2.random_boolean(), rb)
 
     def test_random_integer(self):
         for i in range(10):
-            self.assert_(llsd.is_integer(self.lf.random_integer()))
+            self.assertTrue(llsd.is_integer(self.lf.random_integer()))
 
     def test_random_real(self):
         for i in range(10):
-            self.assert_(isinstance(self.lf.random_real(), float))
+            self.assertTrue(isinstance(self.lf.random_real(), float))
 
     def test_random_uuid(self):
         for i in range(10):
-            self.assert_(isinstance(self.lf.random_uuid(), uuid.UUID))
+            self.assertTrue(isinstance(self.lf.random_uuid(), uuid.UUID))
 
     def test_random_printable(self):
-        self.assertEquals(len(self.lf.random_printable(100)), 100)
+        self.assertEqual(len(self.lf.random_printable(100)), 100)
         for i in range(10):
             printed = self.lf.random_printable()
-            self.assert_(isinstance(printed, str))
+            self.assertTrue(isinstance(printed, str))
             for c in printed:
-                self.assert_(c in string.printable)
+                self.assertTrue(c in string.printable)
                 
     def test_random_unicode(self):
         for i in range(10):
             printed = self.lf.random_unicode()
-            self.assert_(llsd.is_unicode(printed))
+            self.assertTrue(llsd.is_unicode(printed))
 
     def test_random_bytes(self):
         for i in range(10):
             length = 17 + i
             randbytes = self.lf.random_bytes(length)
-            self.assert_(llsd.is_bytes(randbytes))
-            self.assertEquals(len(randbytes), length)
+            self.assertTrue(llsd.is_bytes(randbytes))
+            self.assertEqual(len(randbytes), length)
             for index in range(len(randbytes)):
                 i = randbytes[index:index+1]
-                self.assert_(ord(i) >= 0)
-                self.assert_(ord(i) < 256)            
+                self.assertTrue(ord(i) >= 0)
+                self.assertTrue(ord(i) < 256)            
 
     def test_random_binary(self):
         for i in range(10):
-            self.assert_(isinstance(self.lf.random_binary(), llsd.binary))
+            self.assertTrue(isinstance(self.lf.random_binary(), llsd.binary))
 
     def test_random_uri(self):
         for i in range(10):
-            self.assert_(isinstance(self.lf.random_uri(), llsd.uri))
+            self.assertTrue(isinstance(self.lf.random_uri(), llsd.uri))
             
     def test_random_date(self):
         for i in range(10):
-            self.assert_(isinstance(self.lf.random_date(), datetime))
+            self.assertTrue(isinstance(self.lf.random_date(), datetime))
 
     def test_random_map(self):
         for i in range(10):
             generated = self.lf.random_map()
-            self.assert_(isinstance(generated, dict))
-            self.assert_(len(generated) > 0)
+            self.assertTrue(isinstance(generated, dict))
+            self.assertTrue(len(generated) > 0)
             # iterate through keys
             for k in generated:
-                self.assert_(llsd.is_string(k))
+                self.assertTrue(llsd.is_string(k))
                 
     def test_random_array(self):
         for i in range(10):
             generated = self.lf.random_array()
-            self.assert_(isinstance(generated, list))
-            self.assert_(len(generated) > 0)
+            self.assertTrue(isinstance(generated, list))
+            self.assertTrue(len(generated) > 0)
 
 
 class Permute(Base):
     def permute(self, func, arg, size=100):
         perms = [func(arg) for x in range(size)]
-        self.assert_(len(perms) == size)
+        self.assertTrue(len(perms) == size)
         return perms
 
     def test_permute_undef(self):
         for i in self.permute(self.lf.permute_undef, True):
-            self.assert_(i is None)
+            self.assertTrue(i is None)
 
     def test_permute_boolean(self):
         for i in self.permute(self.lf.permute_boolean, True):
-            self.assert_(isinstance(i, bool))
+            self.assertTrue(isinstance(i, bool))
 
     def test_permute_integer(self):        
         for i in self.permute(self.lf.permute_integer, 1):
-            self.assert_(llsd.is_integer(i))
+            self.assertTrue(llsd.is_integer(i))
 
     def test_permute_real(self):
         for i in self.permute(self.lf.permute_real, 1.0):
-            self.assert_(isinstance(i, float))
+            self.assertTrue(isinstance(i, float))
             
     def test_permute_uuid(self):
         for i in self.permute(self.lf.permute_uuid, uuid.UUID(int=0)):
-            self.assert_(isinstance(i, uuid.UUID))
+            self.assertTrue(isinstance(i, uuid.UUID))
             
     def test_permute_string(self):
         for i in self.permute(self.lf.permute_string, 'abc'):
-            self.assert_(llsd.is_string(i))
+            self.assertTrue(llsd.is_string(i))
         for i in self.permute(self.lf.permute_string, u'abc'):
-            self.assert_(llsd.is_string(i))
+            self.assertTrue(llsd.is_string(i))
     
     def test_permute_binary(self):
         for i in self.permute(self.lf.permute_binary, llsd.binary(b'123')):
-            self.assert_(isinstance(i, llsd.binary))
+            self.assertTrue(isinstance(i, llsd.binary))
 
     def test_permute_date(self):
         for i in self.permute(self.lf.permute_date, datetime.now()):
-            self.assert_(isinstance(i, (date,datetime)))
+            self.assertTrue(isinstance(i, (date,datetime)))
         # try and trigger that OverflowError
         for i in self.permute(self.lf.permute_date, date.max):
-            self.assert_(isinstance(i, (date, datetime)), repr(i))
+            self.assertTrue(isinstance(i, (date, datetime)), repr(i))
   
     def test_permute_uri(self):
         for i in self.permute(self.lf.permute_uri, llsd.uri('abc')):
-            self.assert_(isinstance(i, llsd.uri))
+            self.assertTrue(isinstance(i, llsd.uri))
             
     def test_permute_map(self):
         for i in self.permute(self.lf.permute_map, {'a':'b'}):
-            self.assert_(isinstance(i, dict))
+            self.assertTrue(isinstance(i, dict))
 
     def test_permute_array(self):
         for i in self.permute(self.lf.permute_array, [1,2]):
-            self.assert_(isinstance(i, (list, tuple)), repr(i))
+            self.assertTrue(isinstance(i, (list, tuple)), repr(i))
 
             
             
@@ -178,7 +178,7 @@ class Fuzz(Base):
         are legal llsd inputs."""
         if self.type_map is None:
             self.type_map = llsd.LLSDXMLFormatter().type_map
-        self.assert_(type(obj) in self.type_map, repr(obj))
+        self.assertTrue(type(obj) in self.type_map, repr(obj))
         if not llsd.is_string(obj):
             try:
                 for x in obj:
@@ -213,7 +213,7 @@ class Fuzz(Base):
     def test_structure_fuzz(self):
          for i in range(10):
             fuzzed = list(islice(self.lf.structure_fuzz(self.base_obj), 200))
-            self.assert_(len(fuzzed) == 200)
+            self.assertTrue(len(fuzzed) == 200)
             for f in fuzzed:
                 self.recursive_type_check(f)
                 
@@ -233,7 +233,7 @@ class Fuzz(Base):
                     if self.contains_nan(v):
                         continue
                     else:
-                        self.assertEquals(v, fuzzed_2[i])
+                        self.assertEqual(v, fuzzed_2[i])
     
         
     def test_unrecognized_type(self):
@@ -247,21 +247,21 @@ class Fuzz(Base):
         copy_of_base_obj = copy.deepcopy(self.base_obj)
         fuzz_it = self.lf.structure_fuzz(copy_of_base_obj)
         list(islice(fuzz_it, 500))
-        self.assertEquals(copy_of_base_obj, self.base_obj)
+        self.assertEqual(copy_of_base_obj, self.base_obj)
 
     def _string_fuzz_tester(self, func_name):
         seed = self.lf.seed
         quantity = 500
         func = getattr(self.lf, func_name)
         fuzzed = list(islice(func(self.base_obj), quantity))
-        self.assert_(len(fuzzed) == quantity)
+        self.assertTrue(len(fuzzed) == quantity)
         empties = 0
         for f in fuzzed:
-            self.assert_(llsd.is_bytes(f))
+            self.assertTrue(llsd.is_bytes(f))
             if len(f) == 0:
                 empties += 1
         # no more than 1% should be zero-length
-        self.assert_(empties < quantity/100.0,
+        self.assertTrue(empties < quantity/100.0,
                      "%s zero-length strings, using seed %r" % (empties, self.lf.seed))
     
         # determinism
@@ -270,7 +270,7 @@ class Fuzz(Base):
         fuzzed2 = list(islice(func(self.base_obj), quantity))
         if not fuzzed == fuzzed2:
             for i,v in enumerate(fuzzed):
-                self.assertEquals(v, fuzzed2[i])
+                self.assertEqual(v, fuzzed2[i])
         
     def test_binary_fuzz(self):
         self._string_fuzz_tester('binary_fuzz')

@@ -42,7 +42,7 @@ class LLUUIDTester(unittest.TestCase):
 
         Maps to test scenario module:lluuid:row#4
         """
-        self.assert_(isinstance(lluuid.generate(), uuid.UUID))
+        self.assertTrue(isinstance(lluuid.generate(), uuid.UUID))
 
     def testNotEqual(self):
         """

@@ -36,11 +36,13 @@ from itertools import islice
 import pprint
 import re
 import time
+# time.clock() was removed in Python 3.8.
+_clock = getattr(time, "perf_counter", None) or time.clock
 import unittest
 import uuid
 import struct
 
-from nose import SkipTest
+from unittest import SkipTest
 from llbase import llsd
 from llbase.test import llsd_fuzz
 
@@ -821,7 +823,7 @@ class LLSDBinaryUnitTest(unittest.TestCase):
 
         binary_uuid = b"""<?llsd/binary?>\nu\xe1g\xa9D\xd9\x06\x89\x04-\x04\x92\xab\x8e\xaf5\xbf"""
 
-        self.assertEquals(uuid.UUID('e167a944-d906-8904-2d04-92ab8eaf35bf'),
+        self.assertEqual(uuid.UUID('e167a944-d906-8904-2d04-92ab8eaf35bf'),
                           llsd.parse(binary_uuid))
 
     def testURI(self):
@@ -962,7 +964,7 @@ class LLSDBinaryUnitTest(unittest.TestCase):
         """
         delimited_string = b"""<?llsd/binary?>\n'\\t\\a\\b\\f\\n\\r\\t\\v\\x0f\\p'"""
 
-        self.assertEquals('\t\x07\x08\x0c\n\r\t\x0b\x0fp', llsd.parse(delimited_string))
+        self.assertEqual('\t\x07\x08\x0c\n\r\t\x0b\x0fp', llsd.parse(delimited_string))
 
     
 
@@ -1465,8 +1467,8 @@ class LLSDPythonXMLUnitTest(unittest.TestCase):
         whitespaces_count = output_xml.count(b' ')
         newline_count = output_xml.count(b'\n')
 
-        self.assert_(whitespaces_count > 50)
-        self.assert_(newline_count > 10)
+        self.assertTrue(whitespaces_count > 50)
+        self.assertTrue(newline_count > 10)
 
         # remove all the whitespaces and new line chars from output_xml
         result = self.strip(output_xml)
@@ -1608,17 +1610,17 @@ class LLSDStressTest(unittest.TestCase):
 
         Maps to test scenraio module:llsd:test#95
         """
-        t = time.clock()
+        t = _clock()
         for i in range(0, self.number):
             x = llsd.format_xml(self.python_object)
-        delta = time.clock() - t
+        delta = _clock() - t
         print("format_xml", str(self.number), " times takes total :", delta, "secs")
         print("average time:", delta / self.number, "secs")
 
-        t = time.clock()
+        t = _clock()
         for i in range(0, self.number):
             r = llsd.parse(x)
-        delta = time.clock() - t
+        delta = _clock() - t
         print("parse_xml", str(self.number), " times takes total :", delta, "secs")
         print("average time:", delta / self.number, "secs")
 
@@ -1629,17 +1631,17 @@ class LLSDStressTest(unittest.TestCase):
 
         Maps to test scenario module:llsd:test#96
         """
-        t = time.clock()
+        t = _clock()
         for i in range(0, self.number):
             x = llsd.format_notation(self.python_object)
-        delta = time.clock() - t
+        delta = _clock() - t
         print("format_notation", str(self.number), " times takes total :", delta, "secs")
         print("average time:", delta / self.number, "secs")
 
-        t = time.clock()
+        t = _clock()
         for i in range(0, self.number):
             r = llsd.parse(x)
-        delta = time.clock() - t
+        delta = _clock() - t
         print("parse_notation", str(self.number), " times takes total :", delta, "secs")
         print("average time:", delta / self.number, "secs")
 
@@ -1649,17 +1651,17 @@ class LLSDStressTest(unittest.TestCase):
 
         Maps to test scenarios module:llsd:test#97,98
         """
-        t = time.clock()
+        t = _clock()
         for i in range(0, self.number):
             x = llsd.format_binary(self.python_object)
-        delta = time.clock() - t
+        delta = _clock() - t
         print("format_binary", str(self.number), " times takes total :", delta, "secs")
         print("average time:", delta / self.number, "secs")
 
-        t = time.clock()
+        t = _clock()
         for i in range(0, self.number):
             r = llsd.parse(x)
-        delta = time.clock() - t
+        delta = _clock() - t
         print("parse_binary", str(self.number), " times takes total :", delta, "secs")
         print("average time:", delta / self.number, "secs")
 
@@ -1672,7 +1674,7 @@ class LLSDFuzzTest(unittest.TestCase):
     python_object = LLSDStressTest.python_object
     def assertEqualsPretty(self, a, b):
         try:
-            self.assertEquals(a,b)
+            self.assertEqual(a,b)
         except AssertionError:
             self.fail("\n%s\n !=\n%s" % (pprint.pformat(a), pprint.pformat(b)))
     

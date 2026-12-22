@@ -2,33 +2,33 @@ Source: llbase
 Section: python
 Priority: optional
 Maintainer: Nat Linden <nat@secondlife.com>
-Build-Depends: debhelper (>= 9),
+# Debian trixie has no Python 2: the python- package is built with python2.7-linden's
+# /opt/python2.7 (github.com/secondlife/3p-python2.7-linden); python3- as usual.
+# Tests run under pytest because trixie has no nose.
+Build-Depends: debhelper-compat (= 13),
  dh-python,
- python-all,
  python3-all,
- python-nose,
- python3-nose,
- python-setuptools,
- python3-setuptools
-Standards-Version: 3.9.8 
-X-Python-Version: =2.7
-X-Python3-Version: >=3.4
-Testsuite: autopkgtest-pkg-python
-Homepage: http://bitbucket.org/lindenlab/llbase/
+ python3-setuptools,
+ python3-pytest,
+ python3-requests,
+ python2.7-linden
+Standards-Version: 4.7.0
+Homepage: https://github.com/secondlife/python-llbase
+Rules-Requires-Root: no
 
 Package: python-llbase
-Architecture: any
-Depends: ${python:Depends}, ${misc:depends}
-X-Python-Version: python (>= 2.7)
+Architecture: all
+Depends: ${misc:Depends},
+ python2.7-linden,
+ python-requests
 Description: Base linden python modules (Python 2)
  Base linden python modules used in many python projects.
  .
  This package installs the library for Python 2.
 
 Package: python3-llbase
-Architecture: any
-Depends: ${python3:Depends}, ${misc:depends}
-X-Python-Version: python (>= 3.4)
+Architecture: all
+Depends: ${python3:Depends}, ${misc:Depends}
 Description: Base linden python modules (Python 3)
  Base linden python modules used in many python projects.
  .

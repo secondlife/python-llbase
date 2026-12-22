@@ -33,6 +33,8 @@ from __future__ import division
 import random
 import string
 import time
+# time.clock() was removed in Python 3.8.
+_clock = getattr(time, "perf_counter", None) or time.clock
 
 from llbase import llidl
 
@@ -56,12 +58,12 @@ def time_llidl_match(n, k):
         data_set.append(item)
         
     t = - time.time()
-    c = - time.clock()
+    c = - _clock()
     
     for item in data_set:
         value.match(item, raises=True)
     
-    c += time.clock()
+    c += _clock()
     t += time.time()
     
     return (c,t)

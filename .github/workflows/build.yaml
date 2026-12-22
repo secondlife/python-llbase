@@ -1,0 +1,101 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [trixie]
+    tags: [v*]
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    container:
+      image: debian:trixie
+    permissions:
+      contents: read
+      # Cloudsmith OIDC token, to install python2.7-linden from Cloudsmith's apt repos.
+      id-token: write
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends ca-certificates curl jq gpg
+
+      - uses: actions/checkout@v5
+        with:
+          # Look at the code really in the branch when run by pull request.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: secondlife/action-setup-build@v2
+        id: setup
+
+      # python2.7-linden (the build dependency) lives in Cloudsmith, not Debian.  Add both
+      # repos: unpromoted builds are in dev, promoted ones in prod.
+      - name: Add Cloudsmith apt sources
+        shell: bash
+        env:
+          TOKEN: ${{ steps.setup.outputs.cloudsmith-token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /etc/apt/keyrings /etc/apt/auth.conf.d
+          printf 'machine dl.cloudsmith.io\nlogin token\npassword %s\n' "$TOKEN" \
+            > /etc/apt/auth.conf.d/cloudsmith.conf
+          chmod 600 /etc/apt/auth.conf.d/cloudsmith.conf
+          for repo in dev prod; do
+            curl -sSf -u "token:$TOKEN" "https://api.cloudsmith.io/v1/repos/secondlife/$repo/gpg/" \
+              | jq -r .public_key | gpg --dearmor -o "/etc/apt/keyrings/secondlife-$repo.gpg"
+            echo "deb [signed-by=/etc/apt/keyrings/secondlife-$repo.gpg] https://dl.cloudsmith.io/basic/secondlife/$repo/deb/debian trixie main" \
+              > "/etc/apt/sources.list.d/secondlife-$repo.list"
+          done
+
+      - name: Build
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          apt-get update -q
+          apt-get install -y build-essential devscripts equivs
+
+          mk-build-deps --install -t "apt-get -o Debug::pkgProblemResolver=yes --no-install-recommends -y" debian/control
+          debuild -uc -us -b -I.git
+
+          mkdir -p dist/
+          mv ../*.deb dist/
+
+      - name: Check the version matches the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          want="${GITHUB_REF_NAME#v}"
+          have="$(dpkg-parsechangelog -S Version)"
+          [ "$want" = "$have" ] || { echo "tag $GITHUB_REF_NAME but debian/changelog says $have"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Let us get an OIDC token to publish packages to Cloudsmith.
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist/
+      - uses: secondlife/action-setup-build@v2
+        id: setup
+      - uses: secondlife/action-upload-packages@v2
+        with:
+          promote: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          token: ${{ steps.setup.outputs.cloudsmith-token }}
+          # Only trixie hosts have python2.7-linden; buster hosts keep the buster build.
+          deb-distros: debian
+          deb-releases: trixie

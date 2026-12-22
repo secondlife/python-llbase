@@ -1,3 +1,11 @@
+llbase (1.2.11+deb13u1) unstable; urgency=low
+
+  * Build for Debian trixie: python-llbase against python2.7-linden
+    (/opt/python2.7), python3-llbase for trixie's Python 3.
+  * Run the tests with pytest (trixie has no nose).
+
+ -- Roxie Linden <roxie@lindenlab.com>  Tue, 22 Dec 2026 20:43:09 +0000
+
 llbase (1.2.11) unstable; urgency=low
 
   * Added llrest.get(), post(), put(), delete()

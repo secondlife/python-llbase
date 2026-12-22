@@ -1,0 +1,5 @@
+# Installed into python2.7-linden's self-contained interpreter under /opt.
+python-llbase: dir-or-file-in-opt *
+# There's no dh_python2 on trixie to compile at install time, so .pyc files are shipped,
+# as python2.7-linden does.
+python-llbase: package-installs-python-bytecode *

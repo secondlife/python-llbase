@@ -2,6 +2,39 @@
 
 #export DH_VERBOSE = 1
 export PYBUILD_NAME = llbase
+# pybuild runs tests in its build dir, where the top-level tests/ isn't copied.
+export PYBUILD_TEST_PYTEST = 1
+export PYBUILD_BEFORE_TEST = cp -r {dir}/tests {build_dir}
+export PYBUILD_AFTER_TEST = rm -rf {build_dir}/tests
+
+# python3-llbase: dh-python as usual.  python-llbase: Debian trixie has no Python 2 (and
+# its dh-python can't build for it), so build and install with python2.7-linden's
+# interpreter directly, into /opt/python2.7.
+PYTHON2 := /opt/python2.7/bin/python2.7
+PKG2    := debian/python-llbase
+BUILD2  := $(CURDIR)/build-py2
 
 %:
-		dh $@ --with python2,python3 --buildsystem=pybuild
+	dh $@ --with python3 --buildsystem=pybuild
+
+override_dh_auto_build:
+	dh_auto_build
+	$(PYTHON2) setup.py build --build-base=$(BUILD2)
+
+override_dh_auto_test:
+	dh_auto_test
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	PYTHONPATH=$(BUILD2)/lib $(PYTHON2) -m pytest -q -p no:cacheprovider tests
+endif
+
+# .pyc files are compiled for their final paths (python2.7-linden ships .pyc the same way).
+override_dh_auto_install:
+	dh_auto_install
+	$(PYTHON2) setup.py build --build-base=$(BUILD2) \
+	    install --root=$(CURDIR)/$(PKG2) --prefix=/opt/python2.7 \
+	    --single-version-externally-managed --record=$(CURDIR)/debian/installed-files-py2
+
+override_dh_auto_clean:
+	dh_auto_clean
+	rm -rf $(BUILD2) llbase.egg-info debian/installed-files-py2
+	find . -name '*.pyc' -delete

@@ -96,6 +96,12 @@ class LLJsonLogTracebackTests(LLJsonLogTestCase):
         # ensure cgitb output is not present
         assert "\nA problem occurred in a Python script." not in traceback
 
+try:
+    import cgitb
+except ImportError:
+    cgitb = None
+
+@unittest.skipIf(cgitb is None, "cgitb was removed in Python 3.13")
 class LLJsonLogCGITBTests(LLJsonLogTestCase):
     def setUp(self):
         super(LLJsonLogCGITBTests, self).setUp(exception_formatter="cgitb")

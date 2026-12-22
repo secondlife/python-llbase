@@ -26,3 +26,13 @@ llbase-*.tar.bz2
 llbase.egg-info/
 *.orig
 *.bak
+.pybuild/
+build-py2/
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/*.substvars
+debian/*.debhelper.log
+debian/installed-files-py2
+debian/python-llbase/
+debian/python3-llbase/
